@@ -1,0 +1,57 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Fitur yang butuh package npm (javascript-obfuscator, yt-search, @napi-rs/canvas) dipisah jadi function
+# sendiri-sendiri, supaya kalau salah satu gagal (misal node_modules belum ke-install), fitur LAIN tetap
+# jalan. Urutan penting: redirect yang lebih spesifik harus di atas redirect /api/* yang umum.
+[[redirects]]
+  from = "/api/enchard"
+  to = "/.netlify/functions/enc/enchard"
+  status = 200
+[[redirects]]
+  from = "/api/shadowenc"
+  to = "/.netlify/functions/enc/shadowenc"
+  status = 200
+[[redirects]]
+  from = "/api/ultraenc"
+  to = "/.netlify/functions/enc/ultraenc"
+  status = 200
+[[redirects]]
+  from = "/api/decrypt"
+  to = "/.netlify/functions/enc/decrypt"
+  status = 200
+[[redirects]]
+  from = "/api/adecrypt"
+  to = "/.netlify/functions/enc/adecrypt"
+  status = 200
+[[redirects]]
+  from = "/api/ultradecrypt"
+  to = "/.netlify/functions/enc/ultradecrypt"
+  status = 200
+[[redirects]]
+  from = "/api/play"
+  to = "/.netlify/functions/play/play"
+  status = 200
+[[redirects]]
+  from = "/api/iqcstc"
+  to = "/.netlify/functions/iqc-sticker/iqcstc"
+  status = 200
+[[redirects]]
+  from = "/api/iqcv2"
+  to = "/.netlify/functions/iqc-v2/iqcv2"
+  status = 200
+[[redirects]]
+  from = "/api/iqcv3"
+  to = "/.netlify/functions/iqc-v3/iqcv3"
+  status = 200
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/core/:splat"
+  status = 200

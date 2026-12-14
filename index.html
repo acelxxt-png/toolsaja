@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ACEL-TOOLS</title>
+<meta name="theme-color" content="#0d0f1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ACEL-TOOLS — tema manga: kertas, tinta, halftone. Tanpa glass/neon. */
+:root{--paper:#f3ead9;--card:#fffdf7;--ink:#19140f;--mut:#6b6054;--red:#cf2030;--gold:#b5872a;--sfx:#ffcf3f;--line:#19140f;--sv:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--paper);font:500 15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background-image:radial-gradient(rgba(25,20,15,.16) 1.3px,transparent 1.5px);background-size:10px 10px;transform:translateY(calc(var(--sv)*-.3px))}
+body::after{content:"";position:fixed;inset:-10% -10%;z-index:-1;background:repeating-conic-gradient(from 0deg at 18% 8%,rgba(25,20,15,.05) 0 1deg,transparent 1deg 7deg);mask-image:radial-gradient(circle at 18% 8%,#000 0%,transparent 55%);-webkit-mask-image:radial-gradient(circle at 18% 8%,#000 0%,transparent 55%)}
+.wrap{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 18px 80px}
+.glass{background:var(--card);border:3px solid var(--line);border-radius:8px;box-shadow:7px 7px 0 var(--line)}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* header */
+.head{display:grid;gap:18px;grid-template-columns:1fr;align-items:center;margin-bottom:34px}
+@media(min-width:760px){.head{grid-template-columns:1.2fr 1fr}}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:60px;height:60px;flex:none}
+h1{margin:0;font:400 clamp(38px,9vw,70px)/.95 "Dela Gothic One",sans-serif;letter-spacing:-.01em;color:var(--ink);-webkit-text-stroke:3px var(--paper);paint-order:stroke fill;text-shadow:5px 5px 0 var(--red)}
+.sub{margin:10px 0 0;color:var(--mut);max-width:34ch;font-weight:700}
+.info{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;position:relative}
+.info::after{content:"";position:absolute;top:-3px;right:-3px;width:0;height:0;border-style:solid;border-width:0 22px 22px 0;border-color:transparent var(--red) transparent transparent}
+.row{display:flex;gap:9px;align-items:center;min-width:0}
+.row .i{font-size:19px;color:var(--red);flex:none}
+.row div{min-width:0;flex:1}
+.row b{display:block;font-size:10px;color:var(--mut);font-weight:900;letter-spacing:.06em}
+.row span{display:block;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.full{grid-column:1/-1}
+@media(max-width:480px){.info{grid-template-columns:1fr}.row span{white-space:normal}}
+/* grid menu — panel manga datar, tanpa 3D/blur supaya pasti tampil di semua HP */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:28px 18px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:4px}
+.tile3d{width:100px;height:100px;border:3px solid var(--line);border-radius:6px;background:var(--card);display:grid;place-items:center;position:relative;box-shadow:6px 6px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.slot:nth-child(odd) .tile3d{transform:rotate(-2deg)}
+.slot:nth-child(even) .tile3d{transform:rotate(2deg)}
+.slot:hover .tile3d,.slot:active .tile3d{transform:translate(-3px,-3px) rotate(0deg);box-shadow:9px 9px 0 var(--red)}
+.slot:active .tile3d{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.tile3d::after{content:"";position:absolute;top:-3px;right:-3px;width:0;height:0;border-style:solid;border-width:0 16px 16px 0;border-color:transparent var(--gold) transparent transparent}
+.tile3d .i{font-size:40px;color:var(--ink)}
+.cap{font:400 14px/1.2 "Dela Gothic One",sans-serif;text-align:center;color:var(--ink)}
+.cap small{display:block;font:700 11px "Zen Kaku Gothic New";color:var(--mut);margin-top:3px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:30;display:none;padding:calc(env(safe-area-inset-top) + 14px) 14px 14px;background:rgba(25,20,15,.72)}
+.sheet.on{display:block}
+.panel{height:100%;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;animation:open .4s cubic-bezier(.2,.9,.25,1.1) both;transform-origin:var(--ox,50%) var(--oy,50%)}
+.sheet.out .panel{animation:close .3s cubic-bezier(.6,0,.8,.4) both}
+@keyframes open{from{transform:scale(.3) rotate(2deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes close{to{transform:scale(.3) rotate(-2deg);opacity:0}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:3px solid var(--line);background:var(--ink)}
+.bar h2{margin:0;font:400 20px/1.1 "Dela Gothic One",sans-serif;display:flex;gap:10px;align-items:center;color:var(--card)}
+.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--sfx);color:var(--ink);font:900 14px "Zen Kaku Gothic New";padding:10px 16px;border-radius:8px;cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.body{flex:1;overflow:auto;padding:18px;background:var(--card);-webkit-overflow-scrolling:touch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.tile{position:relative;text-align:left;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);padding:14px 12px 12px;cursor:pointer;font:inherit;box-shadow:5px 5px 0 var(--line);transition:transform .15s,box-shadow .15s;min-height:104px}
+.tile:hover{transform:translate(-2px,-2px) rotate(-.6deg)}
+.tile:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--line)}
+.tile b{display:block;font:400 14px/1.2 "Dela Gothic One",sans-serif;margin-bottom:6px}
+.tile span{font-size:12px;color:var(--mut)}
+.tag{position:absolute;top:-10px;right:8px;font:900 10px "Zen Kaku Gothic New";padding:2px 7px;border-radius:99px;background:var(--sfx);color:var(--ink);border:2px solid var(--ink)}
+.tag.t{background:var(--red);color:#fff}
+.tag.o{background:var(--ink);color:var(--sfx)}
+/* feature */
+.field{width:100%;background:var(--paper);border:2px solid var(--line);border-radius:8px;color:var(--ink);font:500 15px "Zen Kaku Gothic New";padding:13px 14px;outline:none;resize:vertical;transition:border-color .2s}
+.field:focus{border-color:var(--red)}
+.out{margin-top:18px;border:2px dashed var(--line);border-radius:10px;padding:16px;min-height:90px;white-space:pre-wrap;word-break:break-word;animation:pop .4s both;color:var(--ink)}
+.out img{max-width:100%;border-radius:6px;display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border:2px solid var(--line);border-radius:6px}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+.dots{display:inline-flex;gap:5px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{transform:translateY(-7px)}}
+/* sfx manga: onomatopoeia hitam-putih-merah, tanpa blur */
+.sfx{position:fixed;z-index:99;pointer-events:none;font:400 clamp(32px,8vw,54px)/1 "Dela Gothic One",sans-serif;color:var(--sfx);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--red);animation:sfx .7s cubic-bezier(.2,1.4,.4,1) forwards;white-space:nowrap}
+@keyframes sfx{0%{transform:translate(-50%,-50%) scale(.2) rotate(var(--r));opacity:0}25%{transform:translate(-50%,-60%) scale(1.25) rotate(var(--r));opacity:1}70%{opacity:1}100%{transform:translate(-50%,-110%) scale(1) rotate(var(--r));opacity:0}}
+.burst{position:fixed;z-index:98;pointer-events:none;width:110px;height:110px;margin:-55px 0 0 -55px;background:var(--ink);clip-path:polygon(50% 0,60% 28%,90% 10%,72% 38%,100% 50%,72% 62%,90% 90%,60% 72%,50% 100%,40% 72%,10% 90%,28% 62%,0 50%,28% 38%,10% 10%,40% 28%);animation:bu .45s ease-out forwards}
+@keyframes bu{from{transform:scale(.1) rotate(0);opacity:1}to{transform:scale(1.5) rotate(40deg);opacity:0}}
+.snd{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:40;padding:10px;border-radius:50%;font-size:22px;color:var(--ink);background:var(--card);cursor:pointer;border:2px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5 4.25 4.25 0 0 1 17.5 18z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="device" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 4.9 5l-8.9 8.9a2.1 2.1 0 0 1-3-3l8.9-8.9a4 4 0 0 0-1.9-2z"/></symbol>
+<symbol id="tools" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20l-2-2M4 20l4-4M7 13l4 4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-label="ACEL"><circle cx="32" cy="32" r="28" fill="#cf2030" stroke="#19140f" stroke-width="3"/><circle cx="32" cy="32" r="28" fill="none" stroke="#f3ead9" stroke-width="1.5" stroke-dasharray="2 4"/><path d="M20 44L32 14l12 30M24.5 34h15" fill="none" stroke="#f3ead9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h1>ACEL-TOOLS</h1>
+      </div>
+      <p class="sub">Semua tools dalam satu tempat. Pilih kubus, buka isinya, jalankan fiturnya.</p>
+    </div>
+    <aside class="info glass" id="info" aria-label="Info real time">
+      <div class="row"><svg class="i"><use href="#cloud"/></svg><div><b>CUACA</b><span id="iw">memuat…</span></div></div>
+      <div class="row"><svg class="i"><use href="#clock"/></svg><div><b>WAKTU</b><span id="it">--:--:--</span></div></div>
+      <div class="row"><svg class="i"><use href="#device"/></svg><div><b>DEVICE</b><span id="id">…</span></div></div>
+      <div class="row"><svg class="i"><use href="#battery"/></svg><div><b>BATERAI</b><span id="ib">…</span></div></div>
+      <div class="row"><svg class="i"><use href="#globe"/></svg><div><b>NEGARA</b><span id="ic">memuat…</span></div></div>
+      <div class="row"><svg class="i"><use href="#ic-grid"/></svg><div><b>TOTAL FITUR</b><span id="in">0</span></div></div>
+      <div class="row full"><svg class="i"><use href="#tag"/></svg><div><b>VERSION</b><span>1.0</span></div></div>
+    </aside>
+  </header>
+  <main class="grid" id="grid"></main>
+</div>
+
+<div class="sheet" id="sheet"><div class="panel glass" id="panel"></div></div>
+<button class="snd glass" id="snd" aria-label="Suara"><svg class="i"><use href="#speaker"/></svg></button>
+
+<script>
+/* ===== REGISTRY — mengikuti menu pada script (legacyBridge.js, richui.js, utiltools.js, esctools.js) =====
+   status: o = aktif, s = step berikutnya, t = khusus bot Telegram */
+const L=(c)=>c.trim().split("\n").map(r=>{const[a,b,d,s]=r.split("|");return{id:a,name:b,desc:d,st:s||"s"}});
+const CATS=[
+{id:"tools",name:"Tools",sub:"Tools utama",ic:"tools",f:L(`
+ytmp3|YT MP3|Download audio YouTube|o
+ytmp4|YT MP4|Download video YouTube|o
+iqc|IQC|Generator IQC|o
+brat|Brat|Buat stiker teks BRAT|o
+tiktok|TikTok|TikTok downloader|o
+stalktt|Stalk TikTok|Info akun TikTok|o
+sub4unlock|Sub4Unlock|Bypass Sub4Unlock|o
+mediafire|MediaFire|Download MediaFire|o
+pinterest|Pinterest|Cari foto Pinterest|o
+hitamkan|Hitamkan|Edit foto|o
+putihkan|Putihkan|Edit foto|o
+gethtml|Get HTML|Ambil HTML website|o
+enchard|Encrypt JS Low|Encrypt JS level low|o
+shadowenc|Encrypt JS Medium|Encrypt JS level medium|o
+ultraenc|Encrypt JS High|Encrypt JS level high|o
+nanime|Anime Search|Cari anime dari MyAnimeList|o
+decrypt|Decrypt|Decrypt / deobfuscate|o
+adecrypt|Advanced Decrypt|Decrypt lanjutan|o
+ultradecrypt|Ultra Decrypt|Decrypt tingkat tinggi|o
+play|Play|Cari lagu|o
+ai|Gemini AI|Asisten AI Gemini|o
+claude|Claude AI|Asisten Claude|o
+jere|Jere AI|AI alternatif|o
+groq|Groq AI|GROQ AI|o
+aiimage|AI Image|Generate gambar AI|o`)},
+{id:"tools2",name:"Tools Dua",sub:"Tools tambahan",ic:"spark",f:L(`
+createlogo|Create Logo|Buat logo AI|o
+fixerror|Fix Error|Perbaiki code|o
+iqcstc|IQC Sticker|IQC sticker|o
+hdvid|HD Video|Tingkatkan kualitas video|o
+removebg|Remove BG|Hapus background|o
+tourl|To URL|Upload file ke URL|o
+tomessybun|Messy Bun|Ubah gaya rambut|o
+upscale|Upscale|Upscale foto|o
+iqcv2|IQC V2|IQC versi 2|o
+iqcv3|IQC V3|IQC versi 3|o
+teks2video|Teks ke Video|AI video generator|o
+nanobanana|Nano Banana|Edit foto AI|o
+uno|UNO|Main UNO|o
+tofigure|To Figure|Foto jadi figure|o
+qc|Quote Chat|Quote chat|o
+osintip|Lacak IP|Lookup data IP|o
+pinterestvid|Pinterest Video|Cari video Pinterest|o
+rchwa|RCH WA|React channel WhatsApp|o
+tlive|Live Photo|Live photo
+sad|Sad|Sad generator|o`)},
+{id:"plus",name:"Tools Plus",sub:"Utilitas harian",ic:"calc",f:L(`
+pass|Password|Generator password acak|o
+uuid|UUID|Generator UUID|o
+b64|Base64 Encode|Teks ke Base64|o
+unb64|Base64 Decode|Base64 ke teks|o
+hash|Hash|MD5 / SHA1 / SHA256|o
+calc|Kalkulator|Hitung ekspresi matematika|o
+color|Warna|HEX ke RGB dan HSL|o
+case|Ubah Huruf|Upper, lower, title, slug|o
+count|Hitung Teks|Karakter, kata, baris|o
+flip|Balik Teks|Balik urutan teks|o
+binary|Teks ke Biner|Encode biner|o
+unbinary|Biner ke Teks|Decode biner|o
+morse|Morse|Teks ke kode morse|o
+dice|Dadu|Lempar dadu|o
+coin|Koin|Lempar koin|o
+lorem|Lorem Ipsum|Teks contoh|o
+timestamp|Timestamp|Unix dan ISO|o
+json|JSON|Validasi dan rapikan JSON|o
+qr|QR Code|Buat QR dari teks/URL|o
+weather|Cuaca|Cek cuaca kota|o
+ip|IP|Info IP|o
+short|Short URL|Pendekkan link|o
+translate|Terjemah|Terjemahkan teks|o
+kurs|Kurs|Kurs mata uang|o
+konversi|Konversi|Konversi satuan|o
+waktusholat|Waktu Sholat|Jadwal sholat kota|o`)},
+{id:"game",name:"Game",sub:"Semua game",ic:"dice",f:L(`
+dadu|Dadu|Main dadu lawan bot|o
+roll|Roll|Roll angka acak|o
+suit|Suit|Batu gunting kertas|o
+tebakangka|Tebak Angka|Tebak angka rahasia|o
+game5050|Game 50:50|Untung-untungan|o
+tebakkata|Tebak Kata|Tebak kata|o
+tictactoe|Tic Tac Toe|Main tic tac toe|o
+tebakgambar|Tebak Gambar|Tebak gambar|o`)},
+{id:"rpg",name:"RPG",sub:"Menu RPG",ic:"sword",f:L(`
+rpgstats|Status RPG|Status karakter|o
+kerja|Kerja|Cari uang|o
+slot|Slot|Mesin slot|o
+daily|Daily|Hadiah harian|o
+rate|Rate|Rate acak|o
+jodoh|Jodoh|Cek jodoh|o
+gayrate|Gayrate|Rate acak|o
+truth|Truth|Pertanyaan jujur|o
+dare|Dare|Tantangan|o
+duit|Saldo|Cek saldo|o`)},
+{id:"esc",name:"Tools Lain",sub:"Logo, islami, media",ic:"star",f:L(`
+logo|Logo Maker|64 template logo|o
+asmaulhusna|Asmaul Husna|99 nama Allah|o
+toaudio|To Audio|Video ke audio`)},
+{id:"admin",name:"Admin",sub:"Khusus pemilik",ic:"shield",f:L(`
+subdo|Subdomain|Buat subdomain + DNS Cloudflare (butuh admin key)|o`)}
+];
+const TOTAL=CATS.reduce((n,c)=>n+c.f.length,0), LIVE=CATS.reduce((n,c)=>n+c.f.filter(x=>x.st==="o").length,0);
+
+/* ===== SFX: teks manga random bergantian + suara (WebAudio) ===== */
+const WORDS=["POW!","BAM!","ドン!","バン!","ズドン!","BOOM!","ガーン!","ドカン!","WHAM!","ババーン!","ゴゴゴ","ビシッ!"];
+let last=-1,ac=null,mute=false;
+const AC=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();return ac};
+function tone(f1,f2,d,type,vol){const a=AC();if(!a||mute)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function noise(d,vol,hp){const a=AC();if(!a||mute)return;const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="highpass";f.frequency.value=hp;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+const sndClick=()=>{tone(180+Math.random()*90,45,.16,"square",.18);noise(.09,.35,1400)};
+const sndTick=()=>tone(1500+Math.random()*300,900,.03,"triangle",.05);
+function pop(x,y){
+  let i;do{i=Math.floor(Math.random()*WORDS.length)}while(i===last);last=i;
+  const b=document.createElement("div");b.className="burst";b.style.left=x+"px";b.style.top=y+"px";b.style.background=Math.random()>.5?"var(--mag)":"var(--cyan)";
+  const w=document.createElement("div");w.className="sfx";w.textContent=WORDS[i];w.style.left=Math.min(Math.max(x,60),innerWidth-60)+"px";w.style.top=y+"px";w.style.setProperty("--r",(Math.random()*30-15)+"deg");
+  document.body.append(b,w);setTimeout(()=>{b.remove();w.remove()},750);
+}
+addEventListener("pointerdown",e=>{pop(e.clientX,e.clientY);sndClick()},{passive:true});
+let ly=scrollY,lt=0;
+addEventListener("scroll",()=>{const v=scrollY-ly;ly=scrollY;document.documentElement.style.setProperty("--sv",Math.max(-40,Math.min(40,v)));const n=performance.now();if(n-lt>70&&Math.abs(v)>2){lt=n;sndTick()}clearTimeout(addEventListener._t);addEventListener._t=setTimeout(()=>document.documentElement.style.setProperty("--sv",0),120)},{passive:true});
+document.getElementById("snd").onclick=e=>{e.stopPropagation();mute=!mute;e.currentTarget.innerHTML=`<svg class="i"><use href="#${mute?"mute":"speaker"}"/></svg>`};
+
+/* ===== FITUR AKTIF ===== */
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const MORSE={a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."};
+const LOREM="lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat".split(" ");
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const T=v=>({type:"text",v});
+const dig=async(a,s)=>[...new Uint8Array(await crypto.subtle.digest(a,new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const api=name=>async(q,x={})=>{const r=await fetch("/api/"+name,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,...x})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Gagal");return d};
+const UNITS = {
+  km: ['panjang', 1000], m: ['panjang', 1], cm: ['panjang', 0.01], mm: ['panjang', 0.001],
+  mi: ['panjang', 1609.344], mile: ['panjang', 1609.344], ft: ['panjang', 0.3048], kaki: ['panjang', 0.3048],
+  kg: ['massa', 1], g: ['massa', 0.001], mg: ['massa', 0.000001], lb: ['massa', 0.45359237], lbs: ['massa', 0.45359237],
+  c: ['suhu', 'C'], celcius: ['suhu', 'C'], f: ['suhu', 'F'], fahrenheit: ['suhu', 'F'],
+  l: ['volume', 1], ml: ['volume', 0.001], liter: ['volume', 1], gal: ['volume', 3.785411784],
+  kb: ['data', 1000], mb: ['data', 1000000], gb: ['data', 1000000000], kib: ['data', 1024], mib: ['data', 1048576], gib: ['data', 1073741824]
+};
+function convert(value, from, to) {
+  const a = UNITS[from], b = UNITS[to];
+  if (!a || !b || a[0] !== b[0]) throw new Error('Satuan tidak cocok atau belum didukung.');
+  if (a[0] === 'suhu') {
+    const c = a[1] === 'C' ? value : (value - 32) * 5 / 9;
+    return b[1] === 'C' ? c : c * 9 / 5 + 32;
+  }
+  return value * a[1] / b[1];
+}
+/* ===== rpgHandler.js — status disimpan di browser (localStorage) ===== */
+const RG=()=>{let u;try{u=JSON.parse(localStorage.getItem("acel_rpg"))}catch(e){}return u||{level:1,exp:0,gold:100,energy:50,maxEnergy:50,daily:0}};
+const RS=u=>{try{localStorage.setItem("acel_rpg",JSON.stringify(u))}catch(e){}};
+const pick=a=>a[rnd(a.length)];
+const rpgData=()=>fetch("../data/rpg.json").then(r=>r.json());
+const arg2=v=>v.trim()||"lu sendiri";
+let TA=null;
+const FX={
+subdo:{ph:"IP awalan domain, contoh: 134.209.110.254 DanzMods pterodactyl-panel.web.id",adminGate:1,run:api("subdo")},
+groq:{ph:"Tanya apa saja",run:api("groq")},
+logo:{ph:"Teks logo (pakai | untuk teks kedua jika ada)",logoSel:1,run:api("logo")},
+play:{ph:"Judul lagu, contoh: Payung Teduh - Akad",run:api("play")},
+hdvid:{none:1,img:1,raw:1,run:api("hdvid")},
+teks2video:{ph:"Deskripsi video, contoh: kucing bermain di taman",run:async v=>{const j=await api("teks2video")(v);if(!j.id)throw new Error("Gagal memulai");for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,3000));const p=await api("teks2video_poll")(j.id);if(p.done)return{type:"media",videos:[p.v]}}throw new Error("Timeout, video belum selesai dalam 6 menit. Coba lagi nanti.")}},
+iqcstc:{ph:"Nama (maks 25 karakter)",img:1,run:api("iqcstc")},
+iqcv2:{ph:"Pesan (maks 260 karakter)",run:api("iqcv2")},
+iqcv3:{ph:"Pesan",run:api("iqcv3")},
+uno:{none:1,run:async()=>{const W=["Merah","Hijau","Biru","Kuning"],bot5=Array.from({length:5},()=>`${pick(W)} ${1+rnd(9)}`),you=Array.from({length:7},()=>`${pick(W)} ${1+rnd(9)}`);return T(`UNO (demo lokal)\nKartu bot: ${bot5.length}\nKartumu: ${you.join(", ")}\n\nGame UNO asli berbasis giliran banyak pemain di grup Telegram; versi web ini cuma contoh kartu acak.`)}},
+tictactoe:{none:1,run:async()=>{const b=Array(9).fill(null),win=L=>[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(([a,c,d])=>L[a]&&L[a]===L[c]&&L[a]===L[d]);for(let t=0;t<9&&!win(b);t++){const open=b.map((x,i)=>x?null:i).filter(x=>x!==null);const i=pick(open);b[i]=t%2===0?"X":"O"}const w=win(b)?(b.filter(Boolean).length%2===0?"O":"X"):null;const draw=b.map((c,i)=>c||String(i+1)).reduce((s,c,i)=>s+c+((i+1)%3===0?"\n":" | "),"");return T(`TIC TAC TOE (demo otomatis)\n\n${draw}\n${w?`Pemenang: ${w}`:"Seri"}\n\nIni simulasi otomatis; game asli berbasis giliran dua pemain di grup Telegram.`)}},
+konversi:{ph:"Contoh: 10 km ke mi (atau 100 c f, 2 kg g)",run:async v=>{const raw=v.toLowerCase().replace(/\s+(?:ke|to|jadi)\s+/," ");const m=raw.match(/^(-?(?:\d+(?:\.\d*)?|\.\d+))\s*([a-z]+)\s+([a-z]+)$/i);if(!m)throw new Error("Format: 10 km ke mi");const n=Number(m[1]);if(!Number.isFinite(n)||Math.abs(n)>1e15)throw new Error("Nilai angka tidak valid.");return T(`${n} ${m[2]} = ${Number(convert(n,m[2],m[3]).toPrecision(10))} ${m[3]}`)}},
+rpgstats:{none:1,run:async()=>{const u=RG(),p=Math.max(0,Math.min(10,Math.floor(u.exp/(u.level*100)*10)));return T(`RPG STATS\n\nLevel: ${u.level}\nExp: ${u.exp}/${u.level*100}\n${"█".repeat(p)+"░".repeat(10-p)}\nGold: ${u.gold}\nEnergy: ${u.energy}/${u.maxEnergy}`)}},
+kerja:{none:1,run:async()=>{const u=RG();if(u.energy<5)throw new Error("Energy tidak cukup!");const k=pick([{n:"Gojek",g:20},{n:"Kuli",g:30},{n:"Programmer",g:50},{n:"Dokter",g:70},{n:"Trader",g:100}]);u.energy-=5;u.gold+=k.g;u.exp+=5;let up="";if(u.exp>=u.level*100){u.level++;up=`\nLEVEL UP! Sekarang level ${u.level}!`}RS(u);return T(`KERJA\n\n${k.n}\n+${k.g} gold\n+5 exp${up}`)}},
+slot:{none:1,run:async()=>{const u=RG();if(u.gold<10)throw new Error("Gold tidak cukup!");u.gold-=10;const s=["BAR","BELL","CHERRY","7","STAR","DIAMOND"],h=[pick(s),pick(s),pick(s)];let g=0,m="KALAH";if(h[0]===h[1]&&h[1]===h[2]){g=100;m="JACKPOT!"}else if(h[0]===h[1]||h[1]===h[2]||h[0]===h[2]){g=20;m="MENANG!"}u.gold+=g;u.exp+=5;RS(u);return T(`SLOT MACHINE\n\n| ${h.join(" | ")} |\n\n${m}\nHadiah: ${g} gold\n+5 EXP`)}},
+daily:{none:1,run:async()=>{const u=RG();if(u.daily&&Date.now()-u.daily<86400000)throw new Error("Udah ambil hari ini!");u.daily=Date.now();u.gold+=50;u.energy=u.maxEnergy;RS(u);return T("DAILY\n\n+50 gold\nEnergy full!")}},
+rate:{ph:"Nama (kosong = kamu sendiri)",opt:1,run:async v=>T(`RATE ${arg2(v).toUpperCase()}\n\n${rnd(101)}%`)},
+jodoh:{ph:"Dua nama, contoh: Rina Budi",run:async v=>{const a=v.trim().split(/\s+/);if(a.length<2)throw new Error("Format: nama1 nama2");return T(`JODOH METER\n\n${a[0]} x ${a[1]}\nKecocokan: ${rnd(101)}%`)}},
+gayrate:{ph:"Nama (kosong = kamu sendiri)",opt:1,run:async v=>T(`GAYRATE ${arg2(v).toUpperCase()}\n\n${rnd(101)}% GAY`)},
+truth:{none:1,run:async()=>T(`TRUTH\n\n"${pick((await rpgData()).truth)}"`)},
+dare:{none:1,run:async()=>T(`DARE\n\n"${pick((await rpgData()).dare)}"`)},
+duit:{none:1,run:async()=>T(`SALDO\n\n${RG().gold} gold`)},
+enchard:{ph:"Tempel kode JavaScript",run:api("enchard")},
+shadowenc:{ph:"Tempel kode JavaScript",run:api("shadowenc")},
+ultraenc:{ph:"Tempel kode JavaScript",run:api("ultraenc")},
+decrypt:{ph:"Tempel kode JavaScript yang di-obfuscate",run:api("decrypt")},
+adecrypt:{ph:"Tempel kode JavaScript yang di-obfuscate",run:api("adecrypt")},
+ultradecrypt:{ph:"Tempel kode JavaScript yang di-obfuscate",run:api("ultradecrypt")},
+sub4unlock:{ph:"Link sub4unlock, contoh: https://sub4unlock.co/NrjwvX",run:api("sub4unlock")},
+mediafire:{ph:"https://www.mediafire.com/file/...",run:api("mediafire")},
+qc:{ph:"Teks quote, contoh: halo",run:api("qc")},
+jere:{ph:"Tanya apa saja",run:api("jere")},
+rchwa:{ph:"Link post channel + emoji, contoh: https://whatsapp.com/channel/... 😀 👍",run:api("rchwa")},
+sad:{none:1,run:async()=>{const a=await (await fetch("../data/sad.json")).json();return T("SAD QUOTE\n\n"+a[rnd(a.length)]+"\n\n- by ACEL-TOOLS")}},
+qr:{ph:"Teks atau link",run:async v=>({type:"gallery",v:["https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=12&data="+encodeURIComponent(v.slice(0,900))]})},
+weather:{ph:"Nama kota, contoh: jakarta",run:api("weather")},
+ip:{ph:"IP atau domain, contoh: 8.8.8.8 / google.com",run:api("ip")},
+short:{ph:"https://contoh.com/halaman-panjang",run:api("short")},
+translate:{ph:"Kode bahasa + teks, contoh: id Hello world",run:api("translate")},
+kurs:{ph:"Contoh: USD IDR 10",run:api("kurs")},
+waktusholat:{ph:"Kota di Indonesia, contoh: Padang",run:api("waktusholat")},
+json:{ph:'{"ok":true,"items":[1,2]}',run:async v=>{if(v.length>12000)throw new Error("JSON maksimal 12.000 karakter.");let p;try{p=JSON.parse(v)}catch(e){throw new Error("JSON tidak valid: "+e.message)}return T(JSON.stringify(p,null,2))}},
+asmaulhusna:{ph:"Nomor 1-99 (kosong = semua)",opt:1,run:async v=>{const a=await (await fetch("../data/asmaulhusna.json")).json(),n=Number(v);if(v&&n>=1&&n<=a.length){const x=a[n-1];return T(`${x.index}. ${x.arabic}\n${x.latin}\n${x.translation_id}`)}return T(a.map(x=>`${x.index}. ${x.arabic}  ${x.latin} — ${x.translation_id}`).join("\n"))}},
+tebakangka:{ph:"Kosong = mulai game baru, isi 1-100 untuk menebak",opt:1,run:async v=>{if(!v||!TA){TA={n:rnd(100)+1,c:0};if(!v)return T("TEBAK ANGKA\n\nSaya telah memilih angka antara 1 - 100.\nIsi angka tebakanmu lalu tekan Jalankan.")}const g=Number(v);if(!Number.isInteger(g)||g<1||g>100)throw new Error("Angka harus antara 1 - 100");TA.c++;let m=`Tebakanmu: ${g}\nPercobaan ke-${TA.c}\n\n`;if(g===TA.n){m+=`SELAMAT!\nAngka yang benar adalah ${TA.n}.\nKamu berhasil dalam ${TA.c} percobaan!`;TA=null}else m+=g<TA.n?"Terlalu RENDAH!\nCoba angka yang lebih besar.":"Terlalu TINGGI!\nCoba angka yang lebih kecil.";return T(m)}},
+claude:{ph:"Tanya apa saja",run:api("claude")},
+removebg:{none:1,img:1,run:api("removebg")},
+upscale:{none:1,img:1,sel:[["v1","Server 1"],["v2","Server 2"],["v3","Server 3"],["v4","Server 4 (Wink HD)"]],run:api("upscale")},
+tourl:{none:1,img:1,raw:1,run:api("tourl")},
+nanobanana:{ph:"Perintah edit, contoh: ubah latar jadi pantai",img:1,sel:[["nano_v1","Nano Banana"],["nano_v2","Nano Banana 2"],["nano_v3","Nano Banana Pro"],["flux2pro","Flux 2 Pro"]],run:api("nanobanana")},
+hitamkan:{none:1,img:1,run:api("hitamkan")},
+putihkan:{none:1,img:1,run:api("putihkan")},
+tomessybun:{none:1,img:1,run:api("tomessybun")},
+tofigure:{none:1,img:1,run:api("tofigure")},
+ai:{ph:"Tanya apa saja",run:api("ai")},
+fixerror:{ph:"Tempel kode JavaScript yang error",run:api("fixerror")},
+aiimage:{ph:"Deskripsi gambar, contoh: kucing astronot",run:api("aiimage")},
+createlogo:{ph:"Deskripsi logo",run:api("createlogo")},
+ytmp3:{ph:"Link YouTube",run:api("ytmp3")},
+ytmp4:{ph:"Link YouTube",run:api("ytmp4")},
+tiktok:{ph:"Link TikTok",run:api("tiktok")},
+pinterestvid:{ph:"Kata kunci video",run:api("pinterestvid")},
+gethtml:{ph:"URL website, contoh: https://example.com",run:api("gethtml")},
+iqc:{ph:"Teks chat",run:api("iqc")},
+tebakkata:{none:1,run:api("tebakkata")},
+tebakgambar:{none:1,run:api("tebakgambar")},
+brat:{ph:"Teks untuk stiker, contoh: Love",run:api("brat")},
+stalktt:{ph:"Username TikTok, contoh: @kyrodark",run:api("stalktt")},
+pinterest:{ph:"Kata kunci, contoh: pemandangan",run:api("pinterest")},
+nanime:{ph:"Judul anime, contoh: naruto",run:api("nanime")},
+osintip:{ph:"IP address, contoh: 8.8.8.8",run:api("osintip")},
+pass:{ph:"Panjang 8-64 (kosong = 16)",opt:1,run:async v=>{const len=Math.max(8,Math.min(64,Number(v)||16)),sets=["abcdefghijkmnopqrstuvwxyz","ABCDEFGHJKLMNPQRSTUVWXYZ","23456789","!@#$%^&*-_=+?"],all=sets.join(""),o=sets.map(s=>s[rnd(s.length)]);while(o.length<len)o.push(all[rnd(all.length)]);for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return T(o.join(""))}},
+uuid:{none:1,run:async()=>T(crypto.randomUUID())},
+b64:{ph:"Teks",run:async v=>T(btoa(unescape(encodeURIComponent(v))))},
+unb64:{ph:"String Base64",run:async v=>T(decodeURIComponent(escape(atob(v))))},
+hash:{ph:"Teks yang di-hash",run:api("hash")},
+calc:{ph:"Contoh: (12+8)*3/4",run:async v=>{const e=v.replace(/,/g,".").replace(/\^/g,"**");if(!/^[\d+\-*/().%\s*]+$/.test(e))throw new Error("Hanya angka dan operator + - * / % ^ ( )");const r=Function('"use strict";return ('+e+');')();if(typeof r!=="number"||!isFinite(r))throw new Error("Hasil tidak valid (bagi nol / terlalu besar).");return T(`${v} = ${r}`)}},
+color:{ph:"HEX, contoh: #ff3d81",run:async v=>{const m=v.replace("#","").match(/^([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)throw new Error("Format HEX tidak valid");let h=m[1];if(h.length===3)h=[...h].map(c=>c+c).join("");const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)),x=Math.max(r,g,b)/255,n=Math.min(r,g,b)/255,l=(x+n)/2,d=x-n;let H=0,S=0;if(d){S=d/(1-Math.abs(2*l-1));H=x===r/255?((g-b)/255/d+6)%6:x===g/255?(b-r)/255/d+2:(r-g)/255/d+4}return{type:"swatch",c:"#"+h,v:`HEX: #${h.toUpperCase()}\nRGB: ${r}, ${g}, ${b}\nHSL: ${Math.round(H*60)}°, ${Math.round(S*100)}%, ${Math.round(l*100)}%`}}},
+case:{ph:"Teks",run:async v=>T(`UPPER: ${v.toUpperCase()}\nlower: ${v.toLowerCase()}\nTitle: ${v.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())}\nslug: ${v.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}`)},
+count:{ph:"Teks",run:async v=>T(`Karakter: ${v.length}\nKata: ${v.split(/\s+/).filter(Boolean).length}\nBaris: ${v.split(/\n/).length}`)},
+flip:{ph:"Teks",run:async v=>T([...v].reverse().join(""))},
+binary:{ph:"Teks",run:async v=>T([...new TextEncoder().encode(v)].map(b=>b.toString(2).padStart(8,"0")).join(" "))},
+unbinary:{ph:"Contoh: 01001000 01101001",run:async v=>{const p=v.trim().split(/\s+/);if(p.some(x=>!/^[01]{8}$/.test(x)))throw new Error("Format biner 8 bit dipisah spasi");return T(new TextDecoder().decode(new Uint8Array(p.map(x=>parseInt(x,2)))))}},
+morse:{ph:"Teks (a-z, 0-9)",run:async v=>T([...v.toLowerCase()].map(c=>c===" "?"/":MORSE[c]||"?").join(" "))},
+dice:{none:1,run:async()=>{const a=rnd(6)+1,b=rnd(6)+1;return T(`Dadu 1: ${a}\nDadu 2: ${b}\nTotal: ${a+b}`)}},
+coin:{none:1,run:async()=>T(rnd(2)?"ANGKA":"GAMBAR")},
+lorem:{ph:"Jumlah kata 5-200 (kosong = 30)",opt:1,run:async v=>{const n=Math.max(5,Math.min(200,Number(v)||30));return T(Array.from({length:n},(_,i)=>LOREM[i%LOREM.length]).join(" ")+".")}},
+timestamp:{ph:"Unix 10 digit / tanggal (kosong = sekarang)",opt:1,run:async v=>{const d=!v?new Date():/^\d{10}$/.test(v)?new Date(v*1000):new Date(v);if(isNaN(d))throw new Error("Format tanggal tidak dikenal");return T(`Unix: ${Math.floor(d/1000)}\nISO: ${d.toISOString()}\nLokal: ${d.toLocaleString("id-ID")}`)}},
+dadu:{none:1,run:async()=>{const a=rnd(6)+1,b=rnd(6)+1;return T(`Kamu: ${a}\nBot: ${b}\n${a>b?"Kamu menang":a<b?"Bot menang":"Seri"}`)}},
+roll:{ph:"Angka maksimal (kosong = 100)",opt:1,run:async v=>{const n=Math.max(2,Number(v)||100);return T(`Hasil roll 1-${n}: ${rnd(n)+1}`)}},
+suit:{ph:"batu / gunting / kertas",run:async v=>{const o=["batu","gunting","kertas"],u=v.toLowerCase();if(!o.includes(u))throw new Error("Pilih batu, gunting, atau kertas");const b=o[rnd(3)],w={batu:"gunting",gunting:"kertas",kertas:"batu"};return T(`Kamu: ${u}\nBot: ${b}\n${u===b?"Seri":w[u]===b?"Kamu menang":"Bot menang"}`)}},
+game5050:{none:1,run:async()=>T(rnd(2)?"MENANG":"KALAH")}
+};
+
+const readImg=(file,raw)=>new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no(new Error("File tidak bisa dibaca"));fr.onload=()=>{if(raw){if(file.size>4e6)return no(new Error("Maksimal 4 MB"));return ok(fr.result)}const im=new Image();im.onerror=()=>no(new Error("File bukan gambar"));im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.9))};im.src=fr.result};fr.readAsDataURL(file)});
+const A=u=>esc(u);
+const draw=r=>{const k=r.type;
+  if(k==="img")return `<div class="out"><img src="${r.src}" alt="hasil"></div>`;
+  if(k==="gallery")return `<div class="out"><div class="gal">${r.v.map(u=>`<a href="${A(u)}" target="_blank" rel="noopener"><img loading="lazy" src="${A(u)}" alt=""></a>`).join("")}</div></div>`;
+  if(k==="swatch")return `<div class="out"><div style="height:64px;border-radius:10px;background:${r.c};margin-bottom:12px;border:2px solid var(--paper)"></div>${esc(r.v)}</div>`;
+  if(k==="links")return `<div class="out">${r.title?esc(r.title)+"<br><br>":""}${r.v.map(l=>`<a class="btn" href="${A(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" ")}</div>`;
+  if(k==="media")return `<div class="out">${r.video?`<video src="${A(r.video)}" controls playsinline style="max-width:100%;border-radius:10px"></video><p><a class="btn" href="${A(r.video)}" target="_blank" rel="noopener">Buka video</a></p>`:""}${(r.videos||[]).map(v=>`<video src="${A(v)}" controls playsinline style="max-width:100%;border-radius:10px;margin-bottom:10px"></video>`).join("")}${r.audio?`<p><audio src="${A(r.audio)}" controls style="width:100%"></audio></p>`:""}${r.images?.length?`<div class="gal">${r.images.map(u=>`<img loading="lazy" src="${A(u)}" alt="">`).join("")}</div>`:""}</div>`;
+  if(k==="job")return `<div class="out"><span class="dots"><i></i><i></i><i></i></span> Sedang membuat video, bisa sampai beberapa menit…</div>`;
+  if(k==="quiz")return `<div class="out">${esc(r.q)}${r.img?`<img src="${A(r.img)}" alt="soal" style="margin-top:12px">`:""}<p><input class="field" id="ans" placeholder="Jawabanmu"></p><p><button class="btn" id="chk">Cek jawaban</button></p><div id="vd"></div></div>`;
+  return `<div class="out">${esc(r.v)}</div>`};
+const bindQuiz=(res,r)=>{if(r.type!=="quiz")return;$("#chk").onclick=()=>{const u=$("#ans").value.trim().toLowerCase();$("#vd").textContent=u===r.a?"Benar!":`Salah. Jawaban: ${r.a.toUpperCase()}`}};
+/* ===== RENDER ===== */
+const grid=$("#grid"),sheet=$("#sheet"),panel=$("#panel");
+$("#in").textContent=`${TOTAL}`;
+grid.innerHTML=CATS.map(c=>`<button class="slot" data-c="${c.id}"><div class="tile3d"><svg class="i"><use href="#${c.ic}"/></svg></div><div class="cap">${c.name}<small>${c.f.length} fitur</small></div></button>`).join("");
+const ico=id=>`<svg class="i"><use href="#${id}"/></svg>`;
+function openSheet(from){const r=from.getBoundingClientRect();panel.style.setProperty("--ox",(r.left+r.width/2)+"px");panel.style.setProperty("--oy",(r.top+r.height/2)+"px");sheet.classList.remove("out");sheet.classList.add("on");document.body.style.overflow="hidden"}
+function closeSheet(){sheet.classList.add("out");setTimeout(()=>{sheet.classList.remove("on","out");document.body.style.overflow=""},380)}
+function showCat(c){
+  panel.innerHTML=`<div class="bar"><h2>${ico(c.ic)} ${c.name}</h2><button class="btn" id="cl">${ico("x")} Tutup</button></div><div class="body"><div class="tiles">${c.f.map(f=>`<button class="tile" data-f="${f.id}"><span class="tag ${f.st}">${f.st==="o"?"AKTIF":"SEGERA"}</span><b>${esc(f.name)}</b><span>${esc(f.desc)}</span></button>`).join("")}</div></div>`;
+  $("#cl").onclick=closeSheet;
+  panel.querySelectorAll(".tile").forEach(t=>t.onclick=()=>showFeat(c,c.f.find(f=>f.id===t.dataset.f)));
+}
+function showFeat(c,f){
+  const fx=FX[f.id];
+  const head=`<div class="bar"><button class="btn ghost" id="bk">${ico("back")} Kembali</button><h2>${esc(f.name)}</h2></div>`;
+  let body;
+  if(!fx){body=`<p>${esc(f.desc)}</p><div class="out">${f.st==="t"?"Fitur ini bekerja langsung di dalam grup Telegram (butuh akun bot dan hak admin), jadi tidak bisa dijalankan dari website.":"Fitur ini masuk di step berikutnya. Daftar dan posisinya sudah sesuai menu di script."}</div>`}
+  else body=`<p>${esc(f.desc)}</p>${fx.adminGate?`<p><input class="field" id="ak" placeholder="Admin key (diisi di Netlify env ADMIN_KEY)"></p>`:""}${fx.logoSel?`<p><select class="field" id="ls"></select></p><p id="l2w" style="display:none"><input class="field" id="l2" placeholder="Pilihan gaya"></p>`:""}${fx.img?`<p><input type="file" accept="${fx.raw?"*/*":"image/*"}" class="field" id="f"></p>`:""}${fx.sel?`<p><select class="field" id="sl">${fx.sel.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select></p>`:""}${fx.none?"":`<textarea class="field" id="q" rows="3" placeholder="${esc(fx.ph||"")}"></textarea>`}<p style="margin:14px 0 0"><button class="btn" id="go">${ico("play")} Jalankan</button></p><div id="res"></div>`;
+  panel.innerHTML=head+`<div class="body">${body}</div>`;
+  $("#bk").onclick=()=>showCat(c);
+  if(!fx)return;
+  $("#go").onclick=async()=>{
+    const q=fx.none?"":$("#q").value.trim(),res=$("#res"),go=$("#go");
+    if(!fx.none&&!fx.opt&&!q){res.innerHTML=`<div class="out">Isi dulu kolom di atas.</div>`;return}
+    go.disabled=true;res.innerHTML=`<div class="out"><span class="dots"><i></i><i></i><i></i></span></div>`;
+    try{const x={};
+      if(fx.logoSel){const logos=await (await fetch("../data/logos.json")).json();if(!$("#ls").options.length){$("#ls").innerHTML=logos.map(r=>`<option value="${esc(r.names[0])}">${esc(r.names[0])}</option>`).join("");$("#ls").onchange=()=>{const r=logos.find(x=>x.names[0]===$("#ls").value);const w=document.getElementById("l2w");if(r.optkey){w.style.display="";$("#l2").placeholder="Pilihan: "+r.options.slice(0,6).join(", ")+"...";}else w.style.display="none"};$("#ls").onchange()}
+        x.sel=$("#ls").value;const r0=logos.find(x2=>x2.names[0]===x.sel);if(r0.optkey)x.opt2=$("#l2").value.trim()||r0.options[0]}
+      if(fx.img){const fl=$("#f").files[0];if(!fl)throw new Error("Pilih file dulu.");x.img=await readImg(fl,fx.raw);x.name=fl.name}if(fx.sel)x.sel=$("#sl").value;if(fx.adminGate)x.adminKey=document.getElementById("ak").value.trim();const r=await fx.run(q,x);
+      res.innerHTML=draw(r);bindQuiz(res,r);
+    }catch(e){res.innerHTML=`<div class="out">${esc(e.message)}</div>`}
+    go.disabled=false;
+  };
+}
+grid.addEventListener("click",e=>{const s=e.target.closest(".slot");if(!s)return;const c=CATS.find(x=>x.id===s.dataset.c);showCat(c);openSheet(s)});
+sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
+
+/* ===== KUBUS INFO REAL TIME ===== */
+const ua=navigator.userAgent;
+$("#id").textContent=(/iPhone|iPad/.test(ua)?"iOS":/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":"Perangkat")+" · "+(/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Browser");
+const clock=()=>{$("#it").textContent=new Date().toLocaleTimeString("id-ID",{hour12:false})+" "+(Intl.DateTimeFormat().resolvedOptions().timeZone||"").split("/").pop().replace("_"," ")};clock();setInterval(clock,1000);
+if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>$("#ib").textContent=Math.round(b.level*100)+"%"+(b.charging?" · mengisi":"");u();b.onlevelchange=b.onchargingchange=u}).catch(()=>$("#ib").textContent="Tidak didukung");else $("#ib").textContent="Tidak didukung";
+const WX=c=>c===0?"Cerah":c<4?"Berawan":c<50?"Berkabut":c<70?"Hujan":c<80?"Salju":c<90?"Hujan lebat":"Badai petir";
+(async()=>{try{const g=await (await fetch("https://ipwho.is/")).json();if(!g.success)throw 0;$("#ic").textContent=g.country;
+  const load=async()=>{const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code`)).json();$("#iw").textContent=`${Math.round(w.current.temperature_2m)}°C · ${WX(w.current.weather_code)} · ${g.city}`};await load();setInterval(load,600000)
+}catch(e){$("#ic").textContent="Tidak tersedia";$("#iw").textContent="Tidak tersedia"}})();
+</script>
+</body>
+</html>
