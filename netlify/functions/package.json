@@ -1,0 +1,13 @@
+{
+  "name": "acel-tools-functions",
+  "private": true,
+  "dependencies": {
+    "javascript-obfuscator": "^4.1.0",
+    "esprima": "^4.0.1",
+    "estraverse": "^5.3.0",
+    "js-beautify": "^1.15.1",
+    "yt-search": "^2.10.4",
+    "form-data": "^4.0.0",
+    "@napi-rs/canvas": "^0.1.53"
+  }
+}
